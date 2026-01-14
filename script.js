@@ -12,8 +12,6 @@ let fileInput,
 
 // Tunggu sampai DOM selesai dimuat
 document.addEventListener("DOMContentLoaded", function () {
-  console.log("DOM loaded, initializing...");
-
   fileInput = document.getElementById("fileInput");
   mapImage = document.getElementById("mapImage");
   imageContainer = document.getElementById("imageContainer");
@@ -23,46 +21,29 @@ document.addEventListener("DOMContentLoaded", function () {
   markerList = document.getElementById("markerList");
   actionButtons = document.getElementById("actionButtons");
 
-  console.log("Elements found:", {
-    fileInput: !!fileInput,
-    mapImage: !!mapImage,
-    imageContainer: !!imageContainer,
-    mainGrid: !!mainGrid,
-  });
-
   // Event listeners
   fileInput.addEventListener("change", handleFileUpload);
   mapImage.addEventListener("click", handleMapClick);
-
-  // Tambahkan event listener untuk image container juga
-  imageContainer.addEventListener("click", function (e) {
-    // Cek apakah yang diklik adalah gambar atau container (bukan marker)
-    if (e.target === mapImage || e.target === imageContainer) {
-      handleMapClick(e);
-    }
-  });
-
   window.addEventListener("resize", renderMarkers);
-
-  console.log("Event listeners attached");
 });
 
 function handleFileUpload(e) {
-  console.log("File upload triggered");
   const file = e.target.files[0];
-  console.log("File selected:", file);
 
   if (file) {
     const reader = new FileReader();
     reader.onload = function (event) {
-      console.log("File loaded, setting image src");
       mapImage.src = event.target.result;
       mainGrid.classList.remove("hidden");
       hint.classList.remove("hidden");
       markers = [];
       editingIndex = null;
-      renderMarkers();
-      console.log("Image should be visible now");
+      creatingMarker = null;
+
+      // Tunggu gambar benar-benar load sebelum render
+      mapImage.onload = function () {
+        renderMarkers();
+      };
     };
     reader.readAsDataURL(file);
   }
@@ -92,12 +73,14 @@ function handleMapClick(e) {
 
 function renderMarkers() {
   if (!imageContainer || !mapImage) return;
+  if (!mapImage.complete || mapImage.naturalWidth === 0) return; // Pastikan gambar sudah loaded
 
   // Clear existing markers
   const existingMarkers = imageContainer.querySelectorAll(".marker");
   existingMarkers.forEach((m) => m.remove());
 
   const rect = mapImage.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return; // Skip jika dimensi 0
 
   // Render creating marker first if exists
   if (creatingMarker) {
@@ -135,12 +118,10 @@ function renderMarkers() {
       const input = document.getElementById("createInput");
       if (input) {
         input.focus();
-        input.addEventListener("keypress", function (e) {
-          if (e.key === "Enter") saveNewMarker();
-          if (e.key === "Escape") cancelNewMarker();
-        });
+        input.removeEventListener("keypress", handleCreateKeypress); // Remove old listener
+        input.addEventListener("keypress", handleCreateKeypress);
       }
-    }, 0);
+    }, 100); // Tambah delay sedikit
   }
 
   // Render existing markers
@@ -210,16 +191,38 @@ function renderMarkers() {
         if (input) {
           input.focus();
           input.select();
-          input.addEventListener("keypress", function (e) {
-            if (e.key === "Enter") saveEdit(index);
-            if (e.key === "Escape") cancelEdit();
-          });
+          input.removeEventListener("keypress", handleEditKeypress); // Remove old listener
+          input.addEventListener("keypress", handleEditKeypress);
         }
-      }, 0);
+      }, 100); // Tambah delay sedikit
     }
   });
 
   updateSidebar();
+}
+
+// Helper functions untuk keypress
+function handleCreateKeypress(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    saveNewMarker();
+  }
+  if (e.key === "Escape") {
+    e.preventDefault();
+    cancelNewMarker();
+  }
+}
+
+function handleEditKeypress(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const index = parseInt(e.target.id.replace("editInput", ""));
+    saveEdit(index);
+  }
+  if (e.key === "Escape") {
+    e.preventDefault();
+    cancelEdit();
+  }
 }
 
 function updateSidebar() {
