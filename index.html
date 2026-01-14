@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tool Marking Peta Lama</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tool Marking Peta Lama</h1>
+
+      <div class="upload-box">
+        <label class="upload-label">Upload Gambar Peta:</label>
+        <input type="file" accept="image/*" id="fileInput" class="file-input" />
+        <p class="hint hidden" id="hint">
+          ✓ Klik pada gambar untuk menambahkan marker - Klik marker untuk edit
+          nama
+        </p>
+      </div>
+
+      <div class="grid hidden" id="mainGrid">
+        <div class="image-box">
+          <div class="image-container" id="imageContainer">
+            <img id="mapImage" alt="Peta" />
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <h2>Data Koordinat (<span id="markerCount">0</span>)</h2>
+          <div class="marker-list" id="markerList"></div>
+
+          <div id="actionButtons" class="hidden">
+            <button class="button btn-download" onclick="exportData()">
+              Download JSON
+            </button>
+            <button class="button btn-copy" onclick="copyToClipboard()">
+              Copy ke Clipboard
+            </button>
+            <button class="button btn-reset" onclick="resetAll()">
+              Reset Semua
+            </button>
+          </div>
+
+          <div class="help-box">
+            <div class="help-title">Cara pakai:</div>
+            <ol>
+              <li>Upload gambar peta</li>
+              <li>Klik lokasi → marker langsung muncul</li>
+              <li>Klik marker untuk edit nama</li>
+              <li>Klik tombol × untuk hapus</li>
+              <li>Export data saat selesai</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

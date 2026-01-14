@@ -1,0 +1,345 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f3f4f6;
+  padding: 2rem;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 1.5rem;
+}
+
+.upload-box {
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.upload-label {
+  display: block;
+  color: #374151;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.file-input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  border: 2px dashed #d1d5db;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.file-input:hover {
+  border-color: #3b82f6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.image-box,
+.sidebar {
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+}
+
+.image-container {
+  position: relative;
+  display: inline-block;
+}
+
+#mapImage {
+  max-width: 100%;
+  cursor: crosshair;
+  border: 2px solid #d1d5db;
+  border-radius: 0.5rem;
+  display: block;
+}
+
+.marker {
+  position: absolute;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.marker-content {
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  max-width: 200px;
+}
+
+.marker-label {
+  background: #dc2626;
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  white-space: nowrap;
+}
+
+.marker-label:hover {
+  background: #b91c1c;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 0.25rem;
+}
+
+.delete-btn:hover {
+  color: #fca5a5;
+}
+
+.edit-form {
+  background: white;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  border: 2px solid #3b82f6;
+  margin-bottom: 0.5rem;
+}
+
+.edit-input {
+  border: 1px solid #d1d5db;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  width: 150px;
+  margin-bottom: 0.25rem;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.edit-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.btn-save,
+.btn-cancel {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-save {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-save:hover {
+  background: #2563eb;
+}
+
+.btn-cancel {
+  background: #9ca3af;
+  color: white;
+}
+
+.btn-cancel:hover {
+  background: #6b7280;
+}
+
+.marker-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.marker-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-circle.active {
+  background: #3b82f6;
+}
+
+.marker-circle.inactive {
+  background: #dc2626;
+}
+
+.marker-dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.marker-point {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  margin-top: -2px;
+}
+
+.marker-point.active {
+  border-top: 10px solid #3b82f6;
+}
+
+.marker-point.inactive {
+  border-top: 10px solid #dc2626;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 1rem;
+}
+
+.marker-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+.marker-item {
+  padding: 0.5rem;
+  background: #f9fafb;
+  border-radius: 0.25rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.marker-item:hover {
+  background: #f3f4f6;
+}
+
+.marker-item.active {
+  background: #dbeafe;
+}
+
+.marker-name {
+  font-weight: 600;
+  color: #374151;
+}
+
+.marker-coords {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.button {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.btn-download {
+  background: #10b981;
+  color: white;
+}
+
+.btn-download:hover {
+  background: #059669;
+}
+
+.btn-copy {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-copy:hover {
+  background: #2563eb;
+}
+
+.btn-reset {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-reset:hover {
+  background: #dc2626;
+}
+
+.help-box {
+  background: #eff6ff;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  color: #1e40af;
+  margin-top: 1rem;
+}
+
+.help-title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.help-box ol {
+  margin-left: 1.5rem;
+}
+
+.help-box li {
+  margin-bottom: 0.25rem;
+}
+
+.hint {
+  color: #6b7280;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.hidden {
+  display: none;
+}
