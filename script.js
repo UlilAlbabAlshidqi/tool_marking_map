@@ -1,47 +1,51 @@
 let markers = [];
 let editingIndex = null;
 let creatingMarker = null; // Track marker yang sedang dibuat
-let fileInput,
-  mapImage,
-  imageContainer,
-  mainGrid,
-  hint,
-  markerCount,
-  markerList,
-  actionButtons;
+let isRendering = false; // Prevent multiple renders
+let fileInput, mapImage, imageContainer, mainGrid, hint, markerCount, markerList, actionButtons;
 
 // Tunggu sampai DOM selesai dimuat
-document.addEventListener("DOMContentLoaded", function () {
-  fileInput = document.getElementById("fileInput");
-  mapImage = document.getElementById("mapImage");
-  imageContainer = document.getElementById("imageContainer");
-  mainGrid = document.getElementById("mainGrid");
-  hint = document.getElementById("hint");
-  markerCount = document.getElementById("markerCount");
-  markerList = document.getElementById("markerList");
-  actionButtons = document.getElementById("actionButtons");
+document.addEventListener('DOMContentLoaded', function() {
+  fileInput = document.getElementById('fileInput');
+  mapImage = document.getElementById('mapImage');
+  imageContainer = document.getElementById('imageContainer');
+  mainGrid = document.getElementById('mainGrid');
+  hint = document.getElementById('hint');
+  markerCount = document.getElementById('markerCount');
+  markerList = document.getElementById('markerList');
+  actionButtons = document.getElementById('actionButtons');
 
   // Event listeners
-  fileInput.addEventListener("change", handleFileUpload);
-  mapImage.addEventListener("click", handleMapClick);
-  window.addEventListener("resize", renderMarkers);
+  fileInput.addEventListener('change', handleFileUpload);
+  mapImage.addEventListener('click', handleMapClick);
+  
+  // Gunakan debounce untuk resize di mobile
+  let resizeTimer;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if (!isRendering && editingIndex === null && creatingMarker === null) {
+        renderMarkers();
+      }
+    }, 250);
+  });
 });
 
 function handleFileUpload(e) {
   const file = e.target.files[0];
-
+  
   if (file) {
     const reader = new FileReader();
-    reader.onload = function (event) {
+    reader.onload = function(event) {
       mapImage.src = event.target.result;
-      mainGrid.classList.remove("hidden");
-      hint.classList.remove("hidden");
+      mainGrid.classList.remove('hidden');
+      hint.classList.remove('hidden');
       markers = [];
       editingIndex = null;
       creatingMarker = null;
-
+      
       // Tunggu gambar benar-benar load sebelum render
-      mapImage.onload = function () {
+      mapImage.onload = function() {
         renderMarkers();
       };
     };
@@ -62,10 +66,10 @@ function handleMapClick(e) {
 
   // Buat marker baru dengan status creating
   creatingMarker = {
-    nama: "",
+    nama: '',
     x: xPercent,
     y: yPercent,
-    tempIndex: markers.length,
+    tempIndex: markers.length
   };
 
   renderMarkers();
@@ -74,27 +78,33 @@ function handleMapClick(e) {
 function renderMarkers() {
   if (!imageContainer || !mapImage) return;
   if (!mapImage.complete || mapImage.naturalWidth === 0) return; // Pastikan gambar sudah loaded
-
+  if (isRendering) return; // Prevent multiple simultaneous renders
+  
+  isRendering = true;
+  
   // Clear existing markers
-  const existingMarkers = imageContainer.querySelectorAll(".marker");
-  existingMarkers.forEach((m) => m.remove());
+  const existingMarkers = imageContainer.querySelectorAll('.marker');
+  existingMarkers.forEach(m => m.remove());
 
   const rect = mapImage.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return; // Skip jika dimensi 0
+  if (rect.width === 0 || rect.height === 0) {
+    isRendering = false;
+    return; // Skip jika dimensi 0
+  }
 
   // Render creating marker first if exists
   if (creatingMarker) {
     const xPixel = (creatingMarker.x / 100) * rect.width;
     const yPixel = (creatingMarker.y / 100) * rect.height;
 
-    const markerEl = document.createElement("div");
-    markerEl.className = "marker";
+    const markerEl = document.createElement('div');
+    markerEl.className = 'marker';
     markerEl.style.left = `${xPixel}px`;
     markerEl.style.top = `${yPixel}px`;
     markerEl.style.zIndex = 3000;
 
-    const markerContent = document.createElement("div");
-    markerContent.className = "marker-content";
+    const markerContent = document.createElement('div');
+    markerContent.className = 'marker-content';
     markerContent.innerHTML = `
       <div class="edit-form">
         <input type="text" class="edit-input" id="createInput" placeholder="Nama lokasi...">
@@ -115,11 +125,20 @@ function renderMarkers() {
     imageContainer.appendChild(markerEl);
 
     setTimeout(() => {
-      const input = document.getElementById("createInput");
-      if (input) {
+      const input = document.getElementById('createInput');
+      if (input && !input.dataset.initialized) {
+        input.dataset.initialized = 'true';
         input.focus();
-        input.removeEventListener("keypress", handleCreateKeypress); // Remove old listener
-        input.addEventListener("keypress", handleCreateKeypress);
+        input.removeEventListener('keypress', handleCreateKeypress);
+        input.addEventListener('keypress', handleCreateKeypress);
+        
+        // Prevent re-render saat focus/blur di mobile
+        input.addEventListener('focus', function(e) {
+          e.stopPropagation();
+        });
+        input.addEventListener('blur', function(e) {
+          e.stopPropagation();
+        });
       }
     }, 100); // Tambah delay sedikit
   }
@@ -129,15 +148,15 @@ function renderMarkers() {
     const xPixel = (marker.x / 100) * rect.width;
     const yPixel = (marker.y / 100) * rect.height;
 
-    const markerEl = document.createElement("div");
-    markerEl.className = "marker";
+    const markerEl = document.createElement('div');
+    markerEl.className = 'marker';
     markerEl.style.left = `${xPixel}px`;
     markerEl.style.top = `${yPixel}px`;
     markerEl.style.zIndex = editingIndex === index ? 2000 : 1000;
 
     const isEditing = editingIndex === index;
-    const markerContent = document.createElement("div");
-    markerContent.className = "marker-content";
+    const markerContent = document.createElement('div');
+    markerContent.className = 'marker-content';
 
     if (isEditing) {
       markerContent.innerHTML = `
@@ -168,17 +187,17 @@ function renderMarkers() {
           <div class="marker-point inactive"></div>
         </div>
       `;
-      markerContent.onclick = function (e) {
+      markerContent.onclick = function(e) {
         e.stopPropagation();
         if (editingIndex === null && creatingMarker === null) {
           startEdit(index);
         }
       };
-
+      
       // Tambahkan pointer-events none ke label supaya area di sekitarnya bisa diklik
-      const labelDiv = markerContent.querySelector(".marker-label");
+      const labelDiv = markerContent.querySelector('.marker-label');
       if (labelDiv) {
-        labelDiv.style.pointerEvents = "auto";
+        labelDiv.style.pointerEvents = 'auto';
       }
     }
 
@@ -188,38 +207,48 @@ function renderMarkers() {
     if (isEditing) {
       setTimeout(() => {
         const input = document.getElementById(`editInput${index}`);
-        if (input) {
+        if (input && !input.dataset.initialized) {
+          input.dataset.initialized = 'true';
           input.focus();
           input.select();
-          input.removeEventListener("keypress", handleEditKeypress); // Remove old listener
-          input.addEventListener("keypress", handleEditKeypress);
+          input.removeEventListener('keypress', handleEditKeypress);
+          input.addEventListener('keypress', handleEditKeypress);
+          
+          // Prevent re-render saat focus/blur di mobile
+          input.addEventListener('focus', function(e) {
+            e.stopPropagation();
+          });
+          input.addEventListener('blur', function(e) {
+            e.stopPropagation();
+          });
         }
       }, 100); // Tambah delay sedikit
     }
   });
 
   updateSidebar();
+  isRendering = false; // Release lock
 }
 
 // Helper functions untuk keypress
 function handleCreateKeypress(e) {
-  if (e.key === "Enter") {
+  if (e.key === 'Enter') {
     e.preventDefault();
     saveNewMarker();
   }
-  if (e.key === "Escape") {
+  if (e.key === 'Escape') {
     e.preventDefault();
     cancelNewMarker();
   }
 }
 
 function handleEditKeypress(e) {
-  if (e.key === "Enter") {
+  if (e.key === 'Enter') {
     e.preventDefault();
-    const index = parseInt(e.target.id.replace("editInput", ""));
+    const index = parseInt(e.target.id.replace('editInput', ''));
     saveEdit(index);
   }
-  if (e.key === "Escape") {
+  if (e.key === 'Escape') {
     e.preventDefault();
     cancelEdit();
   }
@@ -227,26 +256,18 @@ function handleEditKeypress(e) {
 
 function updateSidebar() {
   markerCount.textContent = markers.length;
-
-  markerList.innerHTML = markers
-    .map(
-      (marker, index) => `
-    <div class="marker-item ${
-      editingIndex === index ? "active" : ""
-    }" onclick="startEdit(${index})">
+  
+  markerList.innerHTML = markers.map((marker, index) => `
+    <div class="marker-item ${editingIndex === index ? 'active' : ''}" onclick="startEdit(${index})">
       <div class="marker-name">${marker.nama}</div>
-      <div class="marker-coords">x: ${marker.x.toFixed(
-        2
-      )}%, y: ${marker.y.toFixed(2)}%</div>
+      <div class="marker-coords">x: ${marker.x.toFixed(2)}%, y: ${marker.y.toFixed(2)}%</div>
     </div>
-  `
-    )
-    .join("");
+  `).join('');
 
   if (markers.length > 0) {
-    actionButtons.classList.remove("hidden");
+    actionButtons.classList.remove('hidden');
   } else {
-    actionButtons.classList.add("hidden");
+    actionButtons.classList.add('hidden');
   }
 }
 
@@ -257,13 +278,13 @@ function startEdit(index) {
 }
 
 function saveNewMarker() {
-  const input = document.getElementById("createInput");
+  const input = document.getElementById('createInput');
   if (input) {
     const nama = input.value.trim() || `Lokasi ${markers.length + 1}`;
     markers.push({
       nama: nama,
       x: creatingMarker.x,
-      y: creatingMarker.y,
+      y: creatingMarker.y
     });
     creatingMarker = null;
     renderMarkers();
@@ -298,11 +319,11 @@ function deleteMarker(index, event) {
 
 function exportData() {
   const dataStr = JSON.stringify(markers, null, 2);
-  const blob = new Blob([dataStr], { type: "application/json" });
+  const blob = new Blob([dataStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  const link = document.createElement('a');
   link.href = url;
-  link.download = "koordinat-peta.json";
+  link.download = 'koordinat-peta.json';
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -310,12 +331,12 @@ function exportData() {
 function copyToClipboard() {
   const dataStr = JSON.stringify(markers, null, 2);
   navigator.clipboard.writeText(dataStr).then(() => {
-    alert("Data koordinat berhasil dicopy ke clipboard!");
+    alert('Data koordinat berhasil dicopy ke clipboard!');
   });
 }
 
 function resetAll() {
-  if (confirm("Yakin ingin menghapus semua marker?")) {
+  if (confirm('Yakin ingin menghapus semua marker?')) {
     markers = [];
     editingIndex = null;
     renderMarkers();
